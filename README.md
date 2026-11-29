@@ -32,6 +32,7 @@ HTTP 200 with a plain-text response
 | `appsettings.json` | Set non-sensitive logging and host settings |
 | `NuGet.Config` | Restrict restores to the local package cache |
 | `.gitignore` | Exclude generated output and sensitive local files |
+| `sql\01-create-tasks.sql` | Create the `dbo.Tasks` table |
 
 ## Prerequisites
 
@@ -112,6 +113,13 @@ Created from the installed .NET SDK `dotnet new web` template and adapted with a
 - [Microsoft: minimal APIs](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0)
 - [Microsoft: Kestrel web server](https://learn.microsoft.com/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-10.0)
 
-## Next checkpoint
+## Database setup
 
-Explain the SQL connection and schema, choose an approved available driver, and create an isolated learning database. Do not add SQL logic before that checkpoint.
+The database is SQL Server LocalDB (`(localdb)\MSSQLLocalDB`) with a database named `TaskTracker`. `sql\01-create-tasks.sql` creates the `dbo.Tasks` table and is safe to run again.
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "IF DB_ID('TaskTracker') IS NULL CREATE DATABASE TaskTracker"
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -d TaskTracker -i .\sql\01-create-tasks.sql
+```
+
+The API does not connect to the database yet.

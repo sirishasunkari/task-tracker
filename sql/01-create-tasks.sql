@@ -1,0 +1,10 @@
+IF OBJECT_ID(N'dbo.Tasks', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Tasks (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        Title NVARCHAR(200) NOT NULL,
+        IsCompleted BIT NOT NULL DEFAULT 0,
+        CreatedAtUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+    );
+END
+GO
