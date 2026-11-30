@@ -122,4 +122,8 @@ sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "IF DB_ID('TaskTracker') IS NULL CREATE
 sqlcmd -S "(localdb)\MSSQLLocalDB" -E -d TaskTracker -i .\sql\01-create-tasks.sql
 ```
 
-The API does not connect to the database yet.
+The API reads the connection string `ConnectionStrings:TaskTracker` from `appsettings.Development.json` and uses Windows authentication, so no password is stored. It uses the `System.Data.SqlClient` package because the newer `Microsoft.Data.SqlClient` was not available in the local package cache; the code is the same apart from the package and `using` line.
+
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:5193/tasks'
+```
