@@ -1,35 +1,47 @@
 # Task Tracker
 
-## Current checkpoint: an empty API
+A small ASP.NET Core Minimal API that adds, lists, and completes tasks stored in SQL Server LocalDB, with a plain HTML page on top. It has no authentication and is meant for local learning only.
 
-This is a learning project for tracing a request through a C# application. The current implementation has one endpoint and no task operations, SQL connection, UI, authentication, or Azure deployment.
+## Endpoints
 
-The eventual tracker will add, list, and complete practice tasks stored in SQL. Those features belong to later checkpoints.
+| Method and path | What it does | Responses |
+| --- | --- | --- |
+| `GET /` | Health message | 200 |
+| `GET /tasks` | List all tasks | 200 |
+| `POST /tasks` | Add a task from `{"title":"..."}` | 201, or 400 if the title is missing, blank, or longer than 200 characters |
+| `PUT /tasks/{id}/complete` | Mark a task complete | 200, or 404 if the id does not exist |
+| `GET /index.html` | Simple UI that calls the endpoints above | 200 |
+
+SQL values are always passed as parameters (`@title`, `@id`), never joined into the SQL text.
 
 ## Request flow
 
 ```text
 Browser or PowerShell
         |
-     GET /
+  GET/POST/PUT /tasks
         |
 Kestrel receives the HTTP request
         |
 ASP.NET Core matches the endpoint
         |
-The handler in Program.cs returns a message
+The handler in Program.cs opens a SqlConnection and runs a parameterized command
         |
-HTTP 200 with a plain-text response
+SQL Server LocalDB (TaskTracker database, dbo.Tasks table)
+        |
+HTTP response with JSON
 ```
 
 ## Files and responsibilities
 
 | File | Responsibility |
 | --- | --- |
-| `Program.cs` | Configure the application, register the endpoint, and start the server |
-| `TaskTracker.csproj` | Target .NET 10 with nullable checking and implicit imports |
+| `Program.cs` | Configure the application, register the endpoints, and start the server |
+| `wwwroot\index.html` | Simple UI to add, list, and complete tasks |
+| `TaskTracker.csproj` | Target .NET 10 and reference `System.Data.SqlClient` |
 | `Properties\launchSettings.json` | Define the local HTTP launch profile |
 | `appsettings.json` | Set non-sensitive logging and host settings |
+| `appsettings.Development.json` | Local LocalDB connection string (Windows authentication, no password) |
 | `NuGet.Config` | Restrict restores to the local package cache |
 | `.gitignore` | Exclude generated output and sensitive local files |
 | `sql\01-create-tasks.sql` | Create the `dbo.Tasks` table |
@@ -38,9 +50,8 @@ HTTP 200 with a plain-text response
 
 - Installed .NET 10 SDK.
 - PowerShell.
+- SQL Server LocalDB and `sqlcmd`.
 - For interactive debugging, the VS Code C# extension or C# Dev Kit. No extension installation is performed by this project.
-
-This checkpoint has no third-party package references. SQL-driver availability is a separate prerequisite for the database checkpoint.
 
 ## Run locally
 
@@ -90,21 +101,22 @@ These are routing and debugging exercises, not task persistence tests.
 
 ## Verification
 
-The original starter passed cache-only restore, build with zero warnings and errors, formatting verification, and the HTTP checks below with SDK 10.0.404. The temporary verification server was stopped. The learner confirmed request debugging, changed the message to the response shown above, and reported completing the response-change exercise.
+Checked on SDK 10.0.404 with a cache-only restore. Build has zero warnings and errors, and formatting verification passes.
 
-- [x] Cache-only restore and build succeed.
-- [x] `GET /` returns HTTP 200 and the expected message.
-- [x] `GET /missing` returns HTTP 404.
-- [x] A matching request hits the handler breakpoint.
-- [x] The learner changes the message and verifies the browser response.
+- [x] `GET /` returns 200.
+- [x] `GET /tasks` returns 200 with the rows from `dbo.Tasks`.
+- [x] `POST /tasks` with a valid title returns 201 with a `Location` header.
+- [x] `POST /tasks` with a blank, missing, or 201-character title returns 400.
+- [x] `PUT /tasks/{id}/complete` returns 200 for an existing task and 404 for a missing one.
+- [x] `GET /index.html` serves the UI.
 
 ## Safety and trade-offs
 
-This is an unauthenticated, local-only endpoint. Do not expose it publicly. No private data, passwords, tokens, or real task records are needed.
+This is an unauthenticated, local-only API. Do not expose it publicly. No private data, passwords, tokens, or real task records are needed.
 
 Generated output, secret-bearing files, and local planning files are ignored. Review actual staged changes before any future commit or push; ignore rules alone are not a secrets check.
 
-One application and one endpoint deliberately keep the request path visible. Databases, caching, queues, cloud identity, deployment, and performance experiments are deferred until the corresponding checkpoint.
+All code lives in `Program.cs` to keep the request path visible. A larger app would move SQL access into a repository class. Caching, queues, cloud identity, and deployment are out of scope.
 
 ## References
 
@@ -126,4 +138,8 @@ The API reads the connection string `ConnectionStrings:TaskTracker` from `appset
 
 ```powershell
 Invoke-RestMethod -Uri 'http://localhost:5193/tasks'
+Invoke-RestMethod -Uri 'http://localhost:5193/tasks' -Method Post -ContentType 'application/json' -Body '{"title":"Learn SQL"}'
+Invoke-RestMethod -Uri 'http://localhost:5193/tasks/1/complete' -Method Put
 ```
+
+Or open `http://localhost:5193/index.html` in a browser.

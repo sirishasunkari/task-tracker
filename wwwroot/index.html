@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Task Tracker</title>
+    <style>
+        body { font-family: Segoe UI, sans-serif; max-width: 600px; margin: 40px auto; }
+        li { margin: 6px 0; }
+        .done { text-decoration: line-through; color: gray; }
+        #error { color: crimson; }
+    </style>
+</head>
+<body>
+    <h1>Task Tracker</h1>
+
+    <form id="add-form">
+        <input id="title" maxlength="200" placeholder="New task" required>
+        <button type="submit">Add</button>
+    </form>
+    <p id="error"></p>
+
+    <ul id="tasks"></ul>
+
+    <script>
+        const list = document.getElementById('tasks');
+        const error = document.getElementById('error');
+
+        async function loadTasks() {
+            const response = await fetch('/tasks');
+            const tasks = await response.json();
+            list.replaceChildren();
+
+            for (const task of tasks) {
+                const item = document.createElement('li');
+                const text = document.createElement('span');
+                text.textContent = task.title;
+                if (task.isCompleted) {
+                    text.className = 'done';
+                }
+                item.append(text);
+
+                if (!task.isCompleted) {
+                    const button = document.createElement('button');
+                    button.textContent = 'Complete';
+                    button.onclick = async () => {
+                        await fetch(`/tasks/${task.id}/complete`, { method: 'PUT' });
+                        await loadTasks();
+                    };
+                    item.append(' ', button);
+                }
+
+                list.append(item);
+            }
+        }
+
+        document.getElementById('add-form').onsubmit = async (event) => {
+            event.preventDefault();
+            error.textContent = '';
+            const input = document.getElementById('title');
+
+            const response = await fetch('/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: input.value })
+            });
+
+            if (!response.ok) {
+                error.textContent = await response.text();
+                return;
+            }
+
+            input.value = '';
+            await loadTasks();
+        };
+
+        loadTasks();
+    </script>
+</body>
+</html>
