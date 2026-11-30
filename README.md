@@ -38,7 +38,7 @@ HTTP response with JSON
 | --- | --- |
 | `Program.cs` | Configure the application, register the endpoints, and start the server |
 | `wwwroot\index.html` | Simple UI to add, list, and complete tasks |
-| `TaskTracker.csproj` | Target .NET 10 and reference `System.Data.SqlClient` |
+| `TaskTracker.csproj` | Target .NET 10 and reference `Microsoft.Data.SqlClient` |
 | `Properties\launchSettings.json` | Define the local HTTP launch profile |
 | `appsettings.json` | Set non-sensitive logging and host settings |
 | `appsettings.Development.json` | Local LocalDB connection string (Windows authentication, no password) |
@@ -134,7 +134,7 @@ sqlcmd -S "(localdb)\MSSQLLocalDB" -E -Q "IF DB_ID('TaskTracker') IS NULL CREATE
 sqlcmd -S "(localdb)\MSSQLLocalDB" -E -d TaskTracker -i .\sql\01-create-tasks.sql
 ```
 
-The API reads the connection string `ConnectionStrings:TaskTracker` from `appsettings.Development.json` and uses Windows authentication, so no password is stored. It uses the `System.Data.SqlClient` package because the newer `Microsoft.Data.SqlClient` was not available in the local package cache; the code is the same apart from the package and `using` line.
+The API reads the connection string `ConnectionStrings:TaskTracker` from `appsettings.Development.json` and uses Windows authentication, so no password is stored. It uses the `Microsoft.Data.SqlClient` package.
 
 ```powershell
 Invoke-RestMethod -Uri 'http://localhost:5193/tasks'
