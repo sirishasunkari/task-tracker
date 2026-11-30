@@ -10,6 +10,8 @@ A small ASP.NET Core Minimal API that adds, lists, and completes tasks stored in
 | `GET /tasks` | List all tasks | 200 |
 | `POST /tasks` | Add a task from `{"title":"..."}` | 201, or 400 if the title is missing, blank, or longer than 200 characters |
 | `PUT /tasks/{id}/complete` | Mark a task complete | 200, or 404 if the id does not exist |
+| `PATCH /tasks/{id}` | Change the title and/or status from `{"title":"...","isCompleted":true}`; fields not sent stay the same | 200, 400 if nothing is sent or the title is blank or longer than 200 characters, or 404 if the id does not exist |
+| `DELETE /tasks/{id}` | Delete a task | 204, or 404 if the id does not exist |
 | `GET /index.html` | Simple UI that calls the endpoints above | 200 |
 
 SQL values are always passed as parameters (`@title`, `@id`), never joined into the SQL text.
@@ -19,7 +21,7 @@ SQL values are always passed as parameters (`@title`, `@id`), never joined into 
 ```text
 Browser or PowerShell
         |
-  GET/POST/PUT /tasks
+  GET/POST/PUT/PATCH/DELETE /tasks
         |
 Kestrel receives the HTTP request
         |
@@ -108,6 +110,8 @@ Checked on SDK 10.0.404 with a cache-only restore. Build has zero warnings and e
 - [x] `POST /tasks` with a valid title returns 201 with a `Location` header.
 - [x] `POST /tasks` with a blank, missing, or 201-character title returns 400.
 - [x] `PUT /tasks/{id}/complete` returns 200 for an existing task and 404 for a missing one.
+- [x] `PATCH /tasks/{id}` changes only the fields sent, returns 400 for an empty body or a bad title, and 404 for a missing task.
+- [x] `DELETE /tasks/{id}` returns 204 for an existing task and 404 for a missing one.
 - [x] `GET /index.html` serves the UI.
 
 ## Safety and trade-offs
@@ -140,6 +144,8 @@ The API reads the connection string `ConnectionStrings:TaskTracker` from `appset
 Invoke-RestMethod -Uri 'http://localhost:5193/tasks'
 Invoke-RestMethod -Uri 'http://localhost:5193/tasks' -Method Post -ContentType 'application/json' -Body '{"title":"Learn SQL"}'
 Invoke-RestMethod -Uri 'http://localhost:5193/tasks/1/complete' -Method Put
+Invoke-RestMethod -Uri 'http://localhost:5193/tasks/1' -Method Patch -ContentType 'application/json' -Body '{"isCompleted":false}'
+Invoke-RestMethod -Uri 'http://localhost:5193/tasks/1' -Method Delete
 ```
 
 Or open `http://localhost:5193/index.html` in a browser.
