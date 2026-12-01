@@ -4,6 +4,8 @@
   "service": "app",
   "workspaceFolder": "/workspaces/task-tracker",
   "shutdownAction": "stopCompose",
+  // Runs on the codespace host before the containers start: creates a random SQL password in a git-ignored .env file.
+  "initializeCommand": "test -f .devcontainer/.env || echo \"SA_PASSWORD=$(openssl rand -hex 16)Aa1-\" > .devcontainer/.env",
   "hostRequirements": {
     "cpus": 2
   },

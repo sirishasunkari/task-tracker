@@ -115,7 +115,7 @@ The launch profile uses `http://localhost:5193`. If that port is busy, pick anot
 2. Wait for the setup to finish (it restores packages once).
 3. Run `dotnet run --project TaskTracker.csproj --no-restore --launch-profile http`, then open the forwarded port 5193 and go to `/index.html`.
 
-In the codespace the connection string comes from the `ConnectionStrings__TaskTracker` environment variable in `.devcontainer/docker-compose.yml`. Its SA password is for that throwaway container only.
+In the codespace the connection string comes from the `ConnectionStrings__TaskTracker` environment variable in `.devcontainer/docker-compose.yml`. The SQL password is generated randomly on first start into `.devcontainer/.env`, which git ignores, so no password is stored in the repository.
 
 ## Try it
 
