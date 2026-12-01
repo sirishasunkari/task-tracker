@@ -1,0 +1,26 @@
+{
+  "name": "task-tracker",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/task-tracker",
+  "shutdownAction": "stopCompose",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "10.0" },
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/azure/azure-dev/azd:latest": {}
+  },
+  "forwardPorts": [5193],
+  "portsAttributes": {
+    "5193": { "label": "Task Tracker", "onAutoForward": "openBrowser" }
+  },
+  // NuGet.Config restores from the local cache only (for the work laptop); a fresh codespace has an empty cache, so restore from nuget.org once.
+  "postCreateCommand": "dotnet restore TaskTracker.csproj --source https://api.nuget.org/v3/index.json",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit", "ms-azuretools.vscode-bicep"]
+    }
+  }
+}

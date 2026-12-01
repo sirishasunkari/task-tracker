@@ -47,6 +47,12 @@ SQL Server LocalDB (TaskTracker database, dbo.Tasks table)
 
 The service returns a `TaskResult` (`Success`, `Invalid`, `NotFound`) instead of HTTP types. `TasksController.ToActionResult` turns it into 200/201/204, 400, or 404.
 
+## Design and decisions
+
+- [docs/design.md](docs/design.md): requirements, scale estimate, options and failure modes.
+- [docs/adr/](docs/adr/): one record per key decision (layers, ADO.NET over EF Core, result type over exceptions).
+- [LAB.md](LAB.md): lab progress by phase, results and open items.
+
 ## Files and responsibilities
 
 | File | Responsibility |
@@ -100,6 +106,16 @@ dotnet run --project .\TaskTracker.csproj --no-restore --launch-profile http
 `NuGet.Config` restores from the local package cache only. On a machine with internet access and an empty cache, restore once with `dotnet restore --source https://api.nuget.org/v3/index.json`. On a machine where nuget.org is blocked, download the `.nupkg` files into a local folder and restore with `--source <folder> --source $env:USERPROFILE\.nuget\packages`.
 
 The launch profile uses `http://localhost:5193`. If that port is busy, pick another with `--urls`.
+
+## Run in GitHub Codespaces
+
+`.devcontainer/` builds a cloud dev machine with .NET 10, Azure CLI, azd and a SQL Server container. The `TaskTracker` database and table are created on startup.
+
+1. On GitHub, open **Code → Codespaces → Create codespace on main** (2-core machine).
+2. Wait for the setup to finish (it restores packages once).
+3. Run `dotnet run --project TaskTracker.csproj --no-restore --launch-profile http`, then open the forwarded port 5193 and go to `/index.html`.
+
+In the codespace the connection string comes from the `ConnectionStrings__TaskTracker` environment variable in `.devcontainer/docker-compose.yml`. Its SA password is for that throwaway container only.
 
 ## Try it
 
